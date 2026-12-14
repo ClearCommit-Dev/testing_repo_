@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Card Workshop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF6E9;
+    --paper:#FFFDF6;
+    --ink:#2E1A47;
+    --pink:#FF5D8F;
+    --yellow:#FFC93C;
+    --teal:#2AC0B4;
+    --grape:#7B4FE0;
+    --line:#e9dfca;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255,93,143,0.10), transparent 40%),
+      radial-gradient(circle at 92% 88%, rgba(42,192,180,0.12), transparent 45%),
+      var(--cream);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  /* confetti dots scattered on the page background */
+  .confetti-bg{
+    position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+  }
+  .confetti-bg span{
+    position:absolute; width:8px; height:14px; opacity:.35; border-radius:2px;
+    transform:rotate(20deg);
+  }
+
+  header.top{
+    position:relative; z-index:1;
+    text-align:center;
+    padding:38px 20px 22px;
+  }
+  header.top h1{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:800;
+    font-size:clamp(32px, 5vw, 54px);
+    margin:0;
+    letter-spacing:.5px;
+    color:var(--ink);
+    text-shadow: 3px 3px 0 var(--yellow);
+  }
+  header.top .sub{
+    font-family:'Caveat',cursive;
+    font-size:22px;
+    color:var(--grape);
+    margin-top:6px;
+  }
+
+  .app{
+    position:relative; z-index:1;
+    display:grid;
+    grid-template-columns: 360px 1fr;
+    gap:28px;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 24px 60px;
+    align-items:start;
+  }
+  @media (max-width: 860px){
+    .app{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- WORKSHOP / FORM PANEL ---------- */
+  .workshop{
+    position:sticky;
+    top:20px;
+    background:var(--ink);
+    color:#fff;
+    border-radius:20px;
+    padding:26px 24px 28px;
+    box-shadow: 0 14px 0 rgba(46,26,71,0.12), 0 20px 40px rgba(46,26,71,0.18);
+  }
+  .workshop h2{
+    font-family:'Baloo 2',sans-serif;
+    font-size:22px;
+    margin:0 0 4px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .workshop p.hint{
+    font-size:13px;
+    color:#cbb9ec;
+    margin:0 0 20px;
+  }
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--yellow);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%;
+    padding:11px 13px;
+    border-radius:10px;
+    border:2px solid transparent;
+    background:#3d2a5c;
+    color:#fff;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    outline:none;
+    transition:border-color .15s, background .15s;
+  }
+  .field input::placeholder{ color:#9c8ac2; }
+  .field input:focus{ border-color:var(--teal); background:#452f68; }
+
+  .surprise-btn{
+    width:100%;
+    padding:12px;
+    border:2px dashed var(--teal);
+    border-radius:12px;
+    font-family:'Baloo 2',sans-serif;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    color:var(--teal);
+    background:rgba(42,192,180,0.08);
+    transition:transform .08s ease, background .15s ease, color .15s ease;
+  }
+  .surprise-btn:hover{
+    background:var(--teal);
+    color:#fff;
+  }
+  .surprise-btn:active{ transform:translateY(2px); }
+  .surprise-btn.spin-once{
+    animation: diceSpin .4s ease;
+  }
+  @keyframes diceSpin{
+    0%{ transform:rotate(0deg) scale(1); }
+    50%{ transform:rotate(180deg) scale(1.08); }
+    100%{ transform:rotate(360deg) scale(1); }
+  }
+
+  .bonus-note{
+    min-height:18px;
+    font-size:12px;
+    color:var(--yellow);
+    text-align:center;
+    margin:8px 0 14px;
+    font-weight:600;
+  }
+
+  .generate-btn{
+    width:100%;
+    margin-top:6px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-family:'Baloo 2',sans-serif;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    color:var(--ink);
+    background:linear-gradient(135deg, var(--yellow), #ffdf7e);
+    box-shadow: 0 5px 0 #d9a621;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .generate-btn:active{
+    transform:translateY(3px);
+    box-shadow: 0 2px 0 #d9a621;
+  }
+  .generate-btn:hover{ filter:brightness(1.03); }
+
+  .workshop .foot-note{
+    margin-top:14px;
+    font-size:12px;
+    color:#b7a4dd;
+    text-align:center;
+  }
+
+  /* ---------- CARD STACK AREA ---------- */
+  .stack-area{
+    position:relative;
+    min-height:520px;
+    padding-top:6px;
+  }
+  .stack-area .empty-msg{
+    font-family:'Caveat',cursive;
+    font-size:24px;
+    color:#8a7aa8;
+    text-align:center;
+    padding:80px 20px;
+    border:2px dashed var(--line);
+    border-radius:16px;
+    background:rgba(255,255,255,.4);
+  }
+
+  .card-wrap{
+    position:relative;
+    margin-bottom:26px;
+    transition: transform .35s ease;
+  }
+
+  .card{
+    position:relative;
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow: 0 18px 34px rgba(46,26,71,0.18), 0 2px 0 rgba(46,26,71,0.05);
+    overflow:hidden;
+    min-height:300px;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  /* fold crease down the middle, like the inside spine of a card */
+  .card::before{
+    content:"";
+    position:absolute;
+    left:50%; top:0; bottom:0;
+    width:26px;
+    margin-left:-13px;
+    background:linear-gradient(90deg, rgba(46,26,71,0.09), rgba(46,26,71,0) 40%, rgba(46,26,71,0) 60%, rgba(46,26,71,0.09));
+    pointer-events:none;
+    z-index:2;
+  }
+
+  .card .left-page{
+    padding:26px 24px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 27px, rgba(46,26,71,0.05) 27px 28px);
+    border-right:1px dashed var(--line);
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:space-between;
+  }
+  .card .washi{
+    align-self:center;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:6px 14px;
+    border-radius:4px;
+    transform:rotate(-3deg);
+    color:#fff;
+    box-shadow:0 3px 6px rgba(0,0,0,.15);
+  }
+  .card .doodles{
+    font-size:34px;
+    line-height:1.3;
+    align-self:center;
+    text-align:center;
+  }
+  .card .age-seal{
+    align-self:center;
+    width:78px; height:78px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    color:#fff;
+    font-family:'Baloo 2',sans-serif;
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+    transform:rotate(-6deg);
+  }
+  .card .age-seal .num{ font-size:26px; font-weight:800; line-height:1;}
+  .card .age-seal .lbl{ font-size:9px; letter-spacing:.06em; text-transform:uppercase; margin-top:2px;}
+
+  .card .right-page{
+    padding:28px 26px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .card .right-page .to-line{
+    font-family:'Caveat',cursive;
+    font-size:22px;
+    color:var(--grape);
+    margin-bottom:10px;
+  }
+  .card .right-page .message{
+    font-family:'Caveat',cursive;
+    font-size:24px;
+    line-height:1.5;
+    color:var(--ink);
+    white-space:pre-line;
+  }
+  .card .right-page .sign-off{
+    margin-top:16px;
+    font-family:'Caveat',cursive;
+    font-size:20px;
+    color:var(--pink);
+    align-self:flex-end;
+  }
+
+  .card .card-tag{
+    position:absolute;
+    top:10px; right:14px;
+    font-size:11px;
+    color:#b3a6c8;
+    font-family:'Inter',sans-serif;
+    z-index:3;
+  }
+
+  @media (max-width:560px){
+    .card{ grid-template-columns:1fr; }
+    .card::before{ display:none; }
+    .card .left-page{ border-right:none; border-bottom:1px dashed var(--line); }
+  }
+
+  /* fresh card pop-in animation */
+  @keyframes popIn{
+    0%{ transform: scale(.85) translateY(24px) rotate(0deg); opacity:0; }
+    60%{ transform: scale(1.02) translateY(-4px) rotate(0deg); opacity:1; }
+    100%{ transform: scale(1) translateY(0) rotate(var(--final-rot,0deg)); opacity:1; }
+  }
+  .card-wrap.fresh{
+    animation: popIn .55s cubic-bezier(.2,.8,.3,1.1) both;
+  }
+
+  /* confetti burst */
+  .burst{
+    position:fixed;
+    width:10px; height:16px;
+    top:0; left:0;
+    pointer-events:none;
+    z-index:50;
+    border-radius:2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-bg" id="bgConfetti"></div>
+
+<header class="top">
+  <h1>🎂 The Birthday Card Workshop</h1>
+  <div class="sub">Feed it a name, an age, and a hobby — out pops a card worth signing.</div>
+</header>
+
+<div class="app">
+  <div class="workshop">
+    <h2>✂️ Build a card</h2>
+    <p class="hint">Fill in the details, then hit the button. Every card you make stays in the pile below.</p>
+
+    <form id="cardForm">
+      <div class="field">
+        <label for="nameInput">Person's name</label>
+        <input id="nameInput" type="text" placeholder="e.g. Priya" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="ageInput">Turning age</label>
+        <input id="ageInput" type="number" min="1" max="130" placeholder="e.g. 34" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="hobbyInput">Hobby / thing they love</label>
+        <input id="hobbyInput" type="text" placeholder="e.g. golf, napping, spreadsheets" autocomplete="off" required>
+      </div>
+      <button type="button" id="surpriseBtn" class="surprise-btn">🎲 More surprise text</button>
+      <div class="bonus-note" id="bonusNote"></div>
+      <button type="submit" class="generate-btn">🎉 Make the card</button>
+    </form>
+    <div class="foot-note">Cards stack up below — newest on top, nothing gets thrown away.</div>
+  </div>
+
+  <div class="stack-area" id="stackArea">
+    <div class="empty-msg" id="emptyMsg">The pile's empty so far.<br>Make your first card and watch it land here 🎈</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const colors = ['#FF5D8F','#FFC93C','#2AC0B4','#7B4FE0','#FF8A5C'];
+
+  // ---------- background confetti ----------
+  const bg = document.getElementById('bgConfetti');
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span');
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.background = colors[i % colors.length];
+    s.style.opacity = 0.15 + Math.random()*0.2;
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    bg.appendChild(s);
+  }
+
+  // ---------- message generation ----------
+  const openers = [
+    "Happy {age}th, {name}!",
+    "Look who's officially {age}, {name}!",
+    "{age} looks incredible on you, {name}.",
+    "Alert the neighbors — {name} is {age} today!",
+    "{name}! {age} years old and still going strong.",
+    "Cue the confetti, {name} just hit {age}!"
+  ];
+
+  const hobbyJokes = [
+    "They say at {age} your knees start creaking — good thing {hobby} doesn't need great knees.",
+    "Scientists agree: {age} years of {hobby} practice and you're basically a professional now.",
+    "You've spent so long on {hobby} that it's basically your emotional support activity.",
+    "At {age}, most people slow down. You? You just get better at {hobby}.",
+    "Legal disclaimer: turning {age} does not automatically make you good at {hobby}. But we still believe in you.",
+    "Somewhere out there, {hobby} is thanking its lucky stars it has a fan like you.",
+    "{age} candles on the cake, and every single one smells faintly of {hobby}.",
+    "Forget the gym — {hobby} is the only cardio you've ever trusted, and honestly, respect.",
+    "They should really put 'Professional {hobby} Enthusiast' on your ID now that you're {age}.",
+    "If {hobby} were an Olympic sport, {age} years of experience would definitely get you the bronze.",
+    "Turning {age} means you've legally earned the right to talk about {hobby} at every party from now on.",
+    "Somewhere, a cake shaped like {hobby} is being considered for next year. You're welcome in advance."
+  ];
+
+  const closers = [
+    "Here's to another year of doing exactly what you love.",
+    "Go easy on the cake. Actually — don't. It's your day.",
+    "May this year bring more {hobby}, less adulting.",
+    "Wishing you a birthday as great as you pretend {hobby} makes you look.",
+    "Age is just a number. {hobby} is a lifestyle.",
+    "Enjoy the day, {name}. You've earned it."
+  ];
+
+  // extra joke flavors unlocked via the "more surprise text" button —
+  // roast-y, punny, and wholesome takes, for more variety on top of the base joke
+  const bonusJokes = [
+    "Roast version: at {age}, {hobby} is the only thing you're still committed to besides your group chat.",
+    "Pun version: they say {hobby} is a young person's game — good thing {age} is just a state of mind.",
+    "Wholesome version: {age} years in and {hobby} still makes you light up like it's day one. Keep that.",
+    "Plot twist: your {hobby} skills peaked years ago, but nobody's told you yet. Happy {age}th.",
+    "Fun fact: {age} is the exact age scientists recommend taking up {hobby} more seriously. Get to it.",
+    "Confession: we tried to plan a party around {hobby}, then remembered you're impossible to top.",
+    "Warning label: side effects of turning {age} may include an even stronger urge to talk about {hobby}.",
+    "For the record: {hobby} chose you back. That's rare at any age, especially {age}.",
+    "Breaking news: local {age}-year-old still insists {hobby} counts as a personality trait.",
+    "Honestly, {age} candles is a lot of candles. Blow them out and go do some {hobby}.",
+    "Historians will note this as the year {name} turned {age} and {hobby} got a little more legendary.",
+    "According to absolutely no science, {hobby} adds at least five good years. You've got this covered."
+  ];
+
+  const signOffs = ["With love,", "Cheers to you,", "Warmly,", "Your favorite card-writer,", "Big hugs,"];
+  const doodlePool = ["🎈🎉","🧁✨","🎁🎊","🍰🎈","🎇🎂","🌟🎁"];
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function fill(template, data){
+    return template
+      .replace(/{name}/g, data.name)
+      .replace(/{age}/g, data.age)
+      .replace(/{hobby}/g, data.hobby);
+  }
+
+  // how many bonus joke lines the "more surprise text" button has queued up
+  let bonusCount = 0;
+
+  function buildMessage(data){
+    const opener = fill(pick(openers), data);
+    const joke = fill(pick(hobbyJokes), data);
+    const closer = fill(pick(closers), data);
+
+    const parts = [opener, joke];
+
+    if(bonusCount > 0){
+      const pool = [...bonusJokes];
+      const chosen = [];
+      for(let i=0; i<bonusCount && pool.length; i++){
+        const idx = Math.floor(Math.random()*pool.length);
+        chosen.push(fill(pool[idx], data));
+        pool.splice(idx,1);
+      }
+      parts.push(...chosen);
+    }
+
+    parts.push(closer);
+    return parts.join('\n\n');
+  }
+
+  // ---------- card rendering ----------
+  const stackArea = document.getElementById('stackArea');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const form = document.getElementById('cardForm');
+  let cardCount = 0;
+
+  function makeConfettiBurst(originEl){
+    const rect = originEl.getBoundingClientRect();
+    for(let i=0;i<24;i++){
+      const b = document.createElement('div');
+      b.className = 'burst';
+      b.style.background = colors[i % colors.length];
+      b.style.left = (rect.left + rect.width/2) + 'px';
+      b.style.top = (rect.top + 20) + 'px';
+      document.body.appendChild(b);
+      const angle = (Math.random()*Math.PI) - Math.PI/2 - Math.PI/2;
+      const dist = 80 + Math.random()*160;
+      const dx = Math.cos(angle)*dist;
+      const dy = Math.abs(Math.sin(angle)*dist) * -1 - 40;
+      const rot = Math.random()*720 - 360;
+      b.animate([
+        { transform:'translate(0,0) rotate(0deg)', opacity:1 },
+        { transform:`translate(${dx}px, ${dy*-1}px) rotate(${rot}deg)`, opacity:1, offset:0.5 },
+        { transform:`translate(${dx*1.2}px, ${300}px) rotate(${rot*1.5}deg)`, opacity:0 }
+      ], { duration: 1100 + Math.random()*500, easing:'cubic-bezier(.2,.6,.3,1)' });
+      setTimeout(()=> b.remove(), 1700);
+    }
+  }
+
+  function createCard(data){
+    cardCount++;
+    if(emptyMsg) emptyMsg.remove();
+
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap fresh';
+
+    const rot = (Math.random()*3 - 1.5).toFixed(2);
+    wrap.style.setProperty('--final-rot', rot + 'deg');
+
+    const sealColor = pick(colors);
+    const tagColor = pick(colors);
+    const message = buildMessage(data);
+
+    wrap.innerHTML = `
+      <div class="card" style="transform:rotate(${rot}deg)">
+        <span class="card-tag">card #${cardCount}</span>
+        <div class="left-page">
+          <div class="washi" style="background:${tagColor}">HAPPY BIRTHDAY</div>
+          <div class="doodles">${pick(doodlePool)}</div>
+          <div class="age-seal" style="background:${sealColor}">
+            <span class="num">${data.age}</span>
+            <span class="lbl">years</span>
+          </div>
+        </div>
+        <div class="right-page">
+          <div class="to-line">To ${data.name},</div>
+          <div class="message">${message}</div>
+          <div class="sign-off">${pick(signOffs)}</div>
+        </div>
+      </div>
+    `;
+
+    stackArea.insertBefore(wrap, stackArea.firstChild);
+
+    setTimeout(()=> makeConfettiBurst(wrap.querySelector('.card')), 80);
+    setTimeout(()=> wrap.classList.remove('fresh'), 700);
+  }
+
+  const surpriseBtn = document.getElementById('surpriseBtn');
+  const bonusNote = document.getElementById('bonusNote');
+  const MAX_BONUS = 4;
+
+  function refreshBonusNote(){
+    if(bonusCount === 0){
+      bonusNote.textContent = '';
+    } else {
+      bonusNote.textContent = `+${bonusCount} extra joke${bonusCount > 1 ? 's' : ''} queued for the next card`;
+    }
+  }
+
+  surpriseBtn.addEventListener('click', function(){
+    bonusCount = Math.min(bonusCount + 1, MAX_BONUS);
+    refreshBonusNote();
+    surpriseBtn.classList.remove('spin-once');
+    void surpriseBtn.offsetWidth; // restart animation
+    surpriseBtn.classList.add('spin-once');
+    if(bonusCount >= MAX_BONUS){
+      surpriseBtn.textContent = '🎲 Maxed out the surprises!';
+    } else {
+      surpriseBtn.textContent = '🎲 More surprise text';
+    }
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('nameInput').value.trim();
+    const age = document.getElementById('ageInput').value.trim();
+    const hobby = document.getElementById('hobbyInput').value.trim();
+    if(!name || !age || !hobby) return;
+
+    createCard({ name, age, hobby });
+
+    bonusCount = 0;
+    refreshBonusNote();
+    surpriseBtn.textContent = '🎲 More surprise text';
+  });
+})();
+</script>
+
+</body>
+</html>
